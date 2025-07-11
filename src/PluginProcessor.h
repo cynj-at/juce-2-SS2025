@@ -12,6 +12,7 @@
 #include "Params.h"
 #include "MeterDisplay.h"
 #include "MyGain.h"
+#include "WaveshaperProcessor.h"
 //==============================================================================
 /**
 */
@@ -82,6 +83,8 @@ private:
     juce::SmoothedValue<float> gainSmoothed;
     MyGainProcessor outputGain;
     void updateGainFromParameter();
+
+    WaveshaperProcessor waveshaperProcessor;
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamsAudioProcessor)

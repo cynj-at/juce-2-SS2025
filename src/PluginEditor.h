@@ -40,6 +40,8 @@ private:
     MeterDisplay outputMeterDisplay;
     FilmSlider inputGainSlider;
     FilmSlider outputGainSlider;
+    juce::ToggleButton enableWaveshaping;
+    juce::ComboBox waveshapeBox;
 
   // Attachments
     std::unique_ptr<APVTS::SliderAttachment> delayAttachment;
@@ -48,6 +50,8 @@ private:
     std::unique_ptr<APVTS::SliderAttachment> dryWetAttachment;
     std::unique_ptr<APVTS::SliderAttachment> inputGainAttachment;
     std::unique_ptr<APVTS::SliderAttachment> outputGainAttachment;
+    std::unique_ptr<APVTS::ComboBoxAttachment> waveshapingAttachment;
+    std::unique_ptr<APVTS::ButtonAttachment> enableWaveAttachment;
 
     // Labels
     juce::Label delaySliderLabel;
@@ -58,6 +62,8 @@ private:
     juce::Label outputMeterDisplayLabel;
     juce::Label inputGainLabel;
     juce::Label outputGainLabel;
+    juce::Label waveshapingLabel;
+    juce::Label enableWaveLabel;
     //
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParamsAudioProcessorEditor)
 };

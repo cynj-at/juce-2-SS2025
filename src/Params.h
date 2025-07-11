@@ -33,6 +33,18 @@ namespace Params
 	{
 		"outputGain", 1
 	};
+	const static inline juce::ParameterID enableWaveshapingID
+	{
+		"enableWaveshaping", 1
+	};
+	const static inline juce::ParameterID waveshapingID
+	{
+		"waveshaping", 1
+	};
+	const static inline juce::StringArray waveshapeFunctionNames
+	{
+		 "tanh", "hardclip", "cubic", "fullwave rectifier", "halfwave rectifier", "exponential", "arctan", "sigmoid", "bitcrush", "zero"
+	};
 
 	struct TimeSignature
 	{

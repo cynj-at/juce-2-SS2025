@@ -7,7 +7,6 @@
 */
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
-//#include "Slider_2.h"
 //==============================================================================
 ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     : AudioProcessorEditor (&p), audioProcessor (p)
@@ -42,6 +41,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     theToggleButtonLabel.attachToComponent(&theToggleButton, false);
     theToggleButtonLabel.setFont(juce::Font(14.0f, juce::Font::plain));
 
+    //comboBox
     theComboBox.addItemList({"1/1", "1/1.", "1/2", "1/2.", "1/3", "1/4", "1/4.", "1/6", "1/8", "1/8.", "1/12", "1/16", "1/16.", "1/32", "1/64"}, 1);
     addAndMakeVisible(theComboBox);
     addAndMakeVisible(theComboBoxLabel);
@@ -49,6 +49,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     theComboBoxLabel.attachToComponent(&theComboBox, false);
     theComboBoxLabel.setFont(juce::Font(14.0f, juce::Font::plain));
 
+    // dry/wet slider
     addAndMakeVisible(dryWetSlider);
     addAndMakeVisible(dryWetSliderLabel);
     dryWetSlider.setSliderStyle(juce::Slider::LinearHorizontal);
@@ -60,7 +61,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     dryWetSlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
     dryWetSliderLabel.setJustificationType(juce::Justification::centred);
 
-
+    // inputMeter
     addAndMakeVisible (inputMeterDisplay);
     addAndMakeVisible(inputMeterDisplayLabel);
     inputMeterDisplayLabel.setText("InputMeter", juce::dontSendNotification);
@@ -68,7 +69,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     inputMeterDisplayLabel.setFont(juce::Font(14.0f, juce::Font::plain));
     inputMeterDisplayLabel.setJustificationType(juce::Justification::centred);
 
-
+    // outputMeter
     addAndMakeVisible (outputMeterDisplay);
     addAndMakeVisible(outputMeterDisplayLabel);
     outputMeterDisplayLabel.setText("Output Meter", juce::dontSendNotification);
@@ -76,7 +77,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     outputMeterDisplayLabel.setFont(juce::Font(14.0f, juce::Font::plain));
     outputMeterDisplayLabel.setJustificationType(juce::Justification::centred);
 
-
+    // inputGain
     addAndMakeVisible(inputGainSlider);
     addAndMakeVisible(inputGainLabel);
     inputGainLabel.setText("Input Gain", juce::dontSendNotification);
@@ -84,6 +85,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     inputGainLabel.setFont(juce::Font(14.0f, juce::Font::plain));
     inputGainSlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
 
+    // outputGain
     addAndMakeVisible(outputGainSlider);
     addAndMakeVisible(outputGainLabel);
     outputGainLabel.setText("Output Gain", juce::dontSendNotification);
@@ -91,10 +93,29 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     outputGainLabel.setFont(juce::Font(14.0f, juce::Font::plain));
     outputGainSlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
 
+
+    // enable Waveshaping Toggle
+    addAndMakeVisible(enableWaveshaping);
+    addAndMakeVisible(enableWaveLabel);
+    enableWaveLabel.setText("Waveshaping", juce::dontSendNotification);
+    enableWaveLabel.attachToComponent(&enableWaveshaping, false);
+    enableWaveLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+
+    // waveshaping
+    waveshapeBox.addItemList(Params::waveshapeFunctionNames, 1);
+    addAndMakeVisible(waveshapeBox);
+    addAndMakeVisible(waveshapingLabel);
+    waveshapingLabel.setText("Waveshaper Selector", juce::dontSendNotification);
+    waveshapingLabel.attachToComponent(&waveshapeBox, false);
+    waveshapingLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+
+
+
     auto& processor = static_cast<ParamsAudioProcessor&>(audioProcessor);
     processor.setInputMeterDisplay(&inputMeterDisplay);
     processor.setOutputMeterDisplay(&outputMeterDisplay);
-    
+
+    // get apvts
     auto& apvts = audioProcessor.getApvts();
 
     dryWetAttachment = std::make_unique<APVTS::SliderAttachment>(
@@ -113,17 +134,28 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
         theComboBox.setEnabled(isSyncEnabled);
     };
 
-
     comboBoxAttachment = std::make_unique<APVTS::ComboBoxAttachment>(
         apvts, Params::comboBoxId.getParamID(), theComboBox);
 
     inputGainAttachment = std::make_unique<APVTS::SliderAttachment>(apvts, Params::inputGainID.getParamID(), inputGainSlider);
     outputGainAttachment = std::make_unique<APVTS::SliderAttachment>(apvts, Params::outputGainID.getParamID(), outputGainSlider);
 
+    enableWaveshaping.onClick = [this]()
+    {
+        const bool isWaveEnabled = enableWaveshaping.getToggleState();
+        waveshapeBox.setEnabled(isWaveEnabled);
+    };
+
+    enableWaveAttachment = std::make_unique<APVTS::ButtonAttachment>(apvts, Params::enableWaveshapingID.getParamID(), enableWaveshaping);
+
+    waveshapingAttachment = std::make_unique<APVTS::ComboBoxAttachment>(apvts, Params::waveshapingID.getParamID(), waveshapeBox);
+
+
     setSize(600, 400);
     setResizable(true, true);
     setResizeLimits(300, 200, 1000, 800);
     theToggleButton.onClick();
+    enableWaveshaping.onClick();
 
 }
 
@@ -180,7 +212,7 @@ void ParamsAudioProcessorEditor::resized()
     controlArea.removeFromTop(labelHeight);
 
     // Quadrat für delaySlider
-    int delayAreaHeight = 100;
+    int delayAreaHeight = 80;
     auto delayArea = controlArea.removeFromTop(delayAreaHeight);
     int delaySize = std::min(delayArea.getWidth(), delayAreaHeight);
     juce::Rectangle<int> delayBounds(
@@ -200,7 +232,7 @@ void ParamsAudioProcessorEditor::resized()
     controlArea.removeFromTop(spacing+spacing);
 
     // Quadrat für dryWetSlider
-    int dryWetAreaHeight = 100;
+    int dryWetAreaHeight = 80;
     auto dryWetArea = controlArea.removeFromTop(dryWetAreaHeight);
     int dryWetSize = std::min(dryWetArea.getWidth(), dryWetAreaHeight);
     juce::Rectangle<int> dryWetBounds(
@@ -210,6 +242,11 @@ void ParamsAudioProcessorEditor::resized()
         dryWetSize
     );
     dryWetSlider.setBounds(dryWetBounds);
+
+    controlArea.removeFromTop(spacing);
+    enableWaveshaping.setBounds(controlArea.removeFromTop(50).withTrimmedTop(labelHeight));
+    controlArea.removeFromTop(spacing);
+    waveshapeBox.setBounds(controlArea.removeFromTop(40).withTrimmedTop(labelHeight));
 
     // ==================== OUTPUT ====================
     output.removeFromTop(labelHeight);  // Label für Meter

@@ -125,6 +125,13 @@ void ParamsAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock
         if (outputMeter != nullptr)
             outputMeter->prepare(spec);
     }
+
+    waveshaperProcessor.prepare(spec);
+    int waveshapingIndex = (int)apvts.getRawParameterValue(Params::waveshapingID.getParamID())->load();
+    auto waveshapingNames = waveshaperProcessor.getFunctionNames();
+    if (waveshapingIndex < waveshapingNames.size())
+        waveshaperProcessor.setFunction(waveshapingNames[waveshapingIndex]);
+    waveshaperProcessor.reset();
 }
 
 void ParamsAudioProcessor::releaseResources()
@@ -251,6 +258,18 @@ void ParamsAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
             }
         }
     }
+
+    static int lastWaveshapingIndex = -1;
+    int waveshapingIndex = (int)apvts.getRawParameterValue(Params::waveshapingID.getParamID())->load();
+    const auto& waveshapingNames = Params::waveshapeFunctionNames;
+
+    if (waveshapingIndex != lastWaveshapingIndex && waveshapingIndex < waveshapingNames.size())
+    {
+        waveshaperProcessor.setFunction(waveshapingNames[waveshapingIndex]);
+        lastWaveshapingIndex = waveshapingIndex;
+    }
+    if (apvts.getRawParameterValue(Params::enableWaveshapingID.getParamID())->load() > 0.5f)
+        waveshaperProcessor.process(audioBlock);
     
     float outputGainDb = apvts.getRawParameterValue(Params::outputGainID.getParamID())->load();
     float outputGain = juce::Decibels::decibelsToGain(outputGainDb);
@@ -379,6 +398,20 @@ ParamsAudioProcessor::APVTS::ParameterLayout ParamsAudioProcessor::createParamet
         [](float value, int) { return juce::String(value, 1) + " dB"; },
         nullptr
     ));
+
+    params.push_back(std::make_unique<juce::AudioParameterBool>(
+        Params::enableWaveshapingID,
+        "Enable Waveshaping",
+        false
+    ));
+
+    params.push_back(std::make_unique<juce::AudioParameterChoice>(
+        Params::waveshapingID,
+        "Waveshape Function",
+        Params::waveshapeFunctionNames,
+        0
+    ));
+
     return { params.begin(), params.end() };
 }
 
