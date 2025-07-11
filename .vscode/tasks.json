@@ -1,0 +1,74 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Clean old plugin",
+      "type": "shell",
+      "command": "rm",
+      "args": [
+        "-rf",
+        "${env:HOME}/Library/Audio/Plug-Ins/VST3/myPlugin2.vst3" //&& rm -f ${env:HOME}/Library/Application Support/REAPER/reaper-vstplugins64.ini
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Configure CMake",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "-S", ".",
+        "-B", "build",
+        "-G", "Ninja",
+        "-DCMAKE_BUILD_TYPE=Debug"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build Plugin Binary",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "--build", "build",
+        "--config", "Debug"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Copy Plugin to VST3 Folder",
+      "type": "shell",
+      "command": "cp",
+      "args": [
+        "-R",
+        "${workspaceFolder}/build/MyPlugin2_artefacts/Debug/VST3/myPlugin2.vst3",
+        "${env:HOME}/Library/Audio/Plug-Ins/VST3/"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build Plugin",
+      "dependsOn": [
+        "Clean old plugin",
+        "Configure CMake",
+        "Build Plugin Binary",
+        "Copy Plugin to VST3 Folder"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Launch Standalone Plugin",
+      "type": "shell",
+      "command": "${workspaceFolder}/build/bin/Standalone/myPlugin2.app/Contents/MacOS/myPlugin2",
+      "dependsOn": ["Build Plugin"],
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    }
+  ]
+}
