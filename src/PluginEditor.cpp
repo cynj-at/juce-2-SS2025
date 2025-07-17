@@ -23,6 +23,12 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     
     };
 
+    addAndMakeVisible(delayToggle);
+    addAndMakeVisible(delayToggleLabel);
+    delayToggleLabel.setText("Toggle On/Off", juce::dontSendNotification);
+    delayToggleLabel.attachToComponent(&delayToggle, false);
+    delayToggleLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+
     //delaySlider
     addAndMakeVisible(delaySlider);
     addAndMakeVisible(delaySliderLabel);
@@ -37,7 +43,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     //toggleBox
     addAndMakeVisible(theToggleButton);
     addAndMakeVisible(theToggleButtonLabel);
-    theToggleButtonLabel.setText("Sync", juce::dontSendNotification);
+    theToggleButtonLabel.setText("Beat Sync On/Off", juce::dontSendNotification);
     theToggleButtonLabel.attachToComponent(&theToggleButton, false);
     theToggleButtonLabel.setFont(juce::Font(14.0f, juce::Font::plain));
 
@@ -45,7 +51,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     theComboBox.addItemList({"1/1", "1/1.", "1/2", "1/2.", "1/3", "1/4", "1/4.", "1/6", "1/8", "1/8.", "1/12", "1/16", "1/16.", "1/32", "1/64"}, 1);
     addAndMakeVisible(theComboBox);
     addAndMakeVisible(theComboBoxLabel);
-    theComboBoxLabel.setText("ComboBox", juce::dontSendNotification);
+    theComboBoxLabel.setText("Sync Times", juce::dontSendNotification);
     theComboBoxLabel.attachToComponent(&theComboBox, false);
     theComboBoxLabel.setFont(juce::Font(14.0f, juce::Font::plain));
 
@@ -64,7 +70,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     // inputMeter
     addAndMakeVisible (inputMeterDisplay);
     addAndMakeVisible(inputMeterDisplayLabel);
-    inputMeterDisplayLabel.setText("InputMeter", juce::dontSendNotification);
+    inputMeterDisplayLabel.setText("Input Meter", juce::dontSendNotification);
     inputMeterDisplayLabel.attachToComponent(&inputMeterDisplay, false);
     inputMeterDisplayLabel.setFont(juce::Font(14.0f, juce::Font::plain));
     inputMeterDisplayLabel.setJustificationType(juce::Justification::centred);
@@ -93,11 +99,10 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     outputGainLabel.setFont(juce::Font(14.0f, juce::Font::plain));
     outputGainSlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
 
-
     // enable Waveshaping Toggle
     addAndMakeVisible(enableWaveshaping);
     addAndMakeVisible(enableWaveLabel);
-    enableWaveLabel.setText("Waveshaping", juce::dontSendNotification);
+    enableWaveLabel.setText("Waveshaper On/Off", juce::dontSendNotification);
     enableWaveLabel.attachToComponent(&enableWaveshaping, false);
     enableWaveLabel.setFont(juce::Font(14.0f, juce::Font::plain));
 
@@ -105,7 +110,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     waveshapeBox.addItemList(Params::waveshapeFunctionNames, 1);
     addAndMakeVisible(waveshapeBox);
     addAndMakeVisible(waveshapingLabel);
-    waveshapingLabel.setText("Waveshaper Selector", juce::dontSendNotification);
+    waveshapingLabel.setText("Waveshape Function Selector", juce::dontSendNotification);
     waveshapingLabel.attachToComponent(&waveshapeBox, false);
     waveshapingLabel.setFont(juce::Font(14.0f, juce::Font::plain));
 
@@ -117,6 +122,15 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
 
     // get apvts
     auto& apvts = audioProcessor.getApvts();
+
+    delayToggle.onClick = [this]()
+    {
+        const bool isDelayToggleOn = delayToggle.getToggleState();
+        delaySlider.setEnabled(isDelayToggleOn);
+        theComboBox.setEnabled(isDelayToggleOn);
+        theToggleButton.setEnabled(isDelayToggleOn);
+        dryWetSlider.setEnabled(isDelayToggleOn);
+    };
 
     dryWetAttachment = std::make_unique<APVTS::SliderAttachment>(
         apvts, Params::dryWetId.getParamID(), dryWetSlider);
@@ -151,11 +165,12 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     waveshapingAttachment = std::make_unique<APVTS::ComboBoxAttachment>(apvts, Params::waveshapingID.getParamID(), waveshapeBox);
 
 
-    setSize(600, 400);
+    setSize(800, 600);
     setResizable(true, true);
     setResizeLimits(300, 200, 1000, 800);
     theToggleButton.onClick();
     enableWaveshaping.onClick();
+    delayToggle.onClick();
 
 }
 
@@ -186,8 +201,8 @@ void ParamsAudioProcessorEditor::resized()
     constexpr int labelHeight = 20;
     constexpr int spacing = 10;
 
-    // ==================== INPUT ====================
-    input.removeFromTop(labelHeight);  // Label für Meter
+    // input
+    input.removeFromTop(labelHeight);
 
     auto inputHeight = input.getHeight();
     auto inputMeterHeight = static_cast<int>(inputHeight * 0.8);
@@ -207,11 +222,13 @@ void ParamsAudioProcessorEditor::resized()
     );
     inputGainSlider.setBounds(inputSliderBounds);
 
-    // ==================== CONTROL-BEREICH ====================
+    // control ebene
     auto controlArea = controls;
     controlArea.removeFromTop(labelHeight);
 
-    // Quadrat für delaySlider
+    delayToggle.setBounds(controlArea.removeFromTop(50).withTrimmedTop(labelHeight));
+    controlArea.removeFromTop(spacing);
+    // delaySlider
     int delayAreaHeight = 80;
     auto delayArea = controlArea.removeFromTop(delayAreaHeight);
     int delaySize = std::min(delayArea.getWidth(), delayAreaHeight);
@@ -231,7 +248,7 @@ void ParamsAudioProcessorEditor::resized()
     theComboBox.setBounds(controlArea.removeFromTop(40).withTrimmedTop(labelHeight));
     controlArea.removeFromTop(spacing+spacing);
 
-    // Quadrat für dryWetSlider
+    //dryWetSlider
     int dryWetAreaHeight = 80;
     auto dryWetArea = controlArea.removeFromTop(dryWetAreaHeight);
     int dryWetSize = std::min(dryWetArea.getWidth(), dryWetAreaHeight);
@@ -248,8 +265,8 @@ void ParamsAudioProcessorEditor::resized()
     controlArea.removeFromTop(spacing);
     waveshapeBox.setBounds(controlArea.removeFromTop(40).withTrimmedTop(labelHeight));
 
-    // ==================== OUTPUT ====================
-    output.removeFromTop(labelHeight);  // Label für Meter
+    // output
+    output.removeFromTop(labelHeight);
 
     auto outputHeight = output.getHeight();
     auto outputMeterHeight = static_cast<int>(outputHeight * 0.8);

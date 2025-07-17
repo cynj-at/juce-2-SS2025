@@ -32,6 +32,7 @@ private:
     ParamsAudioProcessor& audioProcessor;
 
     // Components
+    juce::ToggleButton delayToggle;
     FilmSlider delaySlider;
     juce::ToggleButton theToggleButton;
     juce::ComboBox theComboBox;
@@ -44,6 +45,7 @@ private:
     juce::ComboBox waveshapeBox;
 
   // Attachments
+    std::unique_ptr<APVTS::ButtonAttachment> delayToggleAttachment;
     std::unique_ptr<APVTS::SliderAttachment> delayAttachment;
     std::unique_ptr<APVTS::ButtonAttachment> toggleAttachment;
     std::unique_ptr<APVTS::ComboBoxAttachment> comboBoxAttachment;
@@ -54,6 +56,7 @@ private:
     std::unique_ptr<APVTS::ButtonAttachment> enableWaveAttachment;
 
     // Labels
+    juce::Label delayToggleLabel;
     juce::Label delaySliderLabel;
     juce::Label theToggleButtonLabel;
     juce::Label theComboBoxLabel;

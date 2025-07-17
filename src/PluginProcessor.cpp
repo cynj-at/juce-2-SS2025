@@ -198,66 +198,51 @@ void ParamsAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
 
     dryWetMixer.pushDrySamples(audioBlock);
 
-    float delayTimeInSeconds = 0.0f;
+    bool isDelayToggleOn = apvts.getRawParameterValue(Params::delayToggleId.getParamID())->load() > 0.5f;
 
-    bool isSyncEnabled = apvts.getRawParameterValue(Params::toggleBoxId.getParamID())->load() > 0.5f;
-
-    if (isSyncEnabled)
+    if (isDelayToggleOn)
     {
-        int index = static_cast<int>(apvts.getRawParameterValue(Params::comboBoxId.getParamID())->load());
+        float delayTimeInSeconds = 0.0f;
+        bool isSyncEnabled = apvts.getRawParameterValue(Params::toggleBoxId.getParamID())->load() > 0.5f;
 
-        if (juce::isPositiveAndBelow(index, Params::delayTimeSignatures.size()))
+        if (isSyncEnabled)
         {
-            const auto& sig = Params::delayTimeSignatures[index];
+            int index = static_cast<int>(apvts.getRawParameterValue(Params::comboBoxId.getParamID())->load());
 
-            if (auto playHead = getPlayHead())
+            if (juce::isPositiveAndBelow(index, Params::delayTimeSignatures.size()))
             {
-                if (auto posInfo = playHead->getPosition())
+                const auto& sig = Params::delayTimeSignatures[index];
+
+                if (auto playHead = getPlayHead())
                 {
-                    if (auto bpm = posInfo->getBpm())
+                    if (auto posInfo = playHead->getPosition())
                     {
-                        float quarterNoteTime = 60.0f / *bpm;
-                        delayTimeInSeconds = quarterNoteTime * (sig.asFraction() / 0.25f);
+                        if (auto bpm = posInfo->getBpm())
+                        {
+                            float quarterNoteTime = 60.0f / *bpm;
+                            delayTimeInSeconds = quarterNoteTime * (sig.asFraction() / 0.25f);
+                        }
                     }
                 }
             }
         }
+        else
+        {
+            auto* delayParamAtomicPointer = apvts.getRawParameterValue(Params::delayTimeId.getParamID());
+            delayTimeInSeconds = delayParamAtomicPointer->load() / 1000.0f;
+        }
+
+        float delayTimeInSamples = delayTimeInSeconds * spec.sampleRate;
+        delayLine.setDelay(delayTimeInSamples);
+        delayLine.process(context);
+
+        float dryWet = apvts.getRawParameterValue(Params::dryWetId.getParamID())->load();
+        dryWetMixer.setWetMixProportion(dryWet);
     }
-    else
-    {
-        auto* delayParamAtomicPointer = apvts.getRawParameterValue(Params::delayTimeId.getParamID());
-        delayTimeInSeconds = delayParamAtomicPointer->load() / 1000.0f;
-    }
-
-    float delayTimeInSamples = delayTimeInSeconds * spec.sampleRate;
-    delayLine.setDelay(delayTimeInSamples);
-    delayLine.process(context);
-
-    float dryWet = apvts.getRawParameterValue(Params::dryWetId.getParamID())->load();
-    dryWetMixer.setWetMixProportion(dryWet);
-
 
     dryWetMixer.mixWetSamples(audioBlock);
     int index = static_cast<int>(apvts.getRawParameterValue(Params::comboBoxId.getParamID())->load());
 
-
-    if (juce::isPositiveAndBelow(index, Params::delayTimeSignatures.size()))
-    {
-        const auto& sig = Params::delayTimeSignatures[index];
-
-        if (auto playHead = getPlayHead())
-        {
-            if (auto posInfo = playHead->getPosition())
-            {
-                if (auto bpm = posInfo->getBpm())
-                {
-                    float quarterNoteTime = 60.0f / *bpm;
-                    float delayTime = quarterNoteTime * (sig.asFraction() / 0.25f);
-                    
-                }
-            }
-        }
-    }
 
     static int lastWaveshapingIndex = -1;
     int waveshapingIndex = (int)apvts.getRawParameterValue(Params::waveshapingID.getParamID())->load();
@@ -325,6 +310,12 @@ ParamsAudioProcessor::APVTS::ParameterLayout ParamsAudioProcessor::createParamet
 {
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
 
+    params.push_back(std::make_unique<juce::AudioParameterBool>(
+        Params::delayToggleId,
+        "Delay Toggle",
+        false // Standard
+    ));
+
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
         Params::delayTimeId,
         "Delay Time",
@@ -338,13 +329,14 @@ ParamsAudioProcessor::APVTS::ParameterLayout ParamsAudioProcessor::createParamet
             else
                 return juce::String(static_cast<int>(value)) + " ms";
         },
-        nullptr
+        nullptr // Standard
     ));
 
     params.push_back(std::make_unique<juce::AudioParameterBool>(
         Params::toggleBoxId,
         "Toggle",
-        false));
+        false
+    ));
 
     params.push_back(std::make_unique<juce::AudioParameterChoice>(
         Params::comboBoxId,
@@ -352,12 +344,13 @@ ParamsAudioProcessor::APVTS::ParameterLayout ParamsAudioProcessor::createParamet
         juce::StringArray{
             "1/1", "1/1.", "1/2", "1/2.", "1/3", "1/4", "1/4.", "1/6", "1/8", "1/8.", "1/12", "1/16", "1/16.", "1/32", "1/64"
         },
-        0));
+        0 // Standard
+    ));
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
         Params::filmSliderId,
         "Film Slider",
         juce::NormalisableRange<float>(0.0f, 1.0f, 0.01f),
-        0.5f,
+        0.5f, // Standard
         juce::String(),
         juce::AudioProcessorParameter::genericParameter,
         [](float value, int) {
@@ -375,7 +368,7 @@ ParamsAudioProcessor::APVTS::ParameterLayout ParamsAudioProcessor::createParamet
         [](float value, int) {
             return juce::String(static_cast<int>(value * 100.0f)) + " %";
         },
-        nullptr
+        nullptr // Standard
     ));
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
         Params::inputGainID,
@@ -385,7 +378,7 @@ ParamsAudioProcessor::APVTS::ParameterLayout ParamsAudioProcessor::createParamet
         juce::String(),
         juce::AudioProcessorParameter::genericParameter,
         [](float value, int) { return juce::String(value, 1) + " dB"; },
-        nullptr
+        nullptr // Standard
     ));
 
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
@@ -396,20 +389,20 @@ ParamsAudioProcessor::APVTS::ParameterLayout ParamsAudioProcessor::createParamet
         juce::String(),
         juce::AudioProcessorParameter::genericParameter,
         [](float value, int) { return juce::String(value, 1) + " dB"; },
-        nullptr
+        nullptr // Standard
     ));
 
     params.push_back(std::make_unique<juce::AudioParameterBool>(
         Params::enableWaveshapingID,
         "Enable Waveshaping",
-        false
+        false // Standard
     ));
 
     params.push_back(std::make_unique<juce::AudioParameterChoice>(
         Params::waveshapingID,
         "Waveshape Function",
         Params::waveshapeFunctionNames,
-        0
+        0 // Standard
     ));
 
     return { params.begin(), params.end() };

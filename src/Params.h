@@ -5,6 +5,10 @@
 // a file to list all ParameterIDs
 namespace Params
 {
+	const static inline juce::ParameterID delayToggleId
+	{
+		"delayToggle", 1
+	};
 	const static inline juce::ParameterID delayTimeId
 	{
 		"delayTime", 1
