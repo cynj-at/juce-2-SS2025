@@ -132,6 +132,8 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
         dryWetSlider.setEnabled(isDelayToggleOn);
     };
 
+    delayToggleAttachment = std::make_unique<APVTS::ButtonAttachment>(apvts, Params::delayToggleId.getParamID(), delayToggle);
+    
     dryWetAttachment = std::make_unique<APVTS::SliderAttachment>(
         apvts, Params::dryWetId.getParamID(), dryWetSlider);
     delayAttachment = std::make_unique<APVTS::SliderAttachment>(
