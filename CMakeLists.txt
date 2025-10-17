@@ -77,6 +77,10 @@ target_sources(${PLUGIN_NAME} PRIVATE     # change to your plugin name
     # add your source files as well
 )
 
+# Linux-spezifische Dependencies automatisch finden
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(FindLinuxDependencies)
+
 # JUCE-Module einbinden – je nach benötigter Funktionalität
 target_link_libraries(${PLUGIN_NAME} PRIVATE # change to your plugin name
     #juce::juce_analytics
@@ -95,7 +99,7 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE # change to your plugin name
     juce::juce_events
     juce::juce_graphics
     juce::juce_gui_basics
-    juce::juce_gui_extra
+    #juce::juce_gui_extra
     #juce::juce_javascript
     #juce::juce_midi_ci
     juce::juce_opengl
@@ -104,6 +108,9 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE # change to your plugin name
     #juce::juce_video
     MyBinaryData
 )
+
+# Automatisch Linux-Dependencies hinzufügen
+target_link_linux_dependencies(${PLUGIN_NAME})
 
 # If no MIDI:
 set(JUCE_PLUGIN_WANTS_MIDI_INPUT FALSE)

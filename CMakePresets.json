@@ -1,0 +1,32 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "arch-linux",
+            "displayName": "Arch Linux Development",
+            "description": "Configuration for Arch Linux with GTK/WebKit support",
+            "binaryDir": "${sourceDir}/build",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "PKG_CONFIG_PATH": "/usr/lib/pkgconfig:/usr/share/pkgconfig"
+            },
+            "environment": {
+                "PKG_CONFIG_PATH": "/usr/lib/pkgconfig:/usr/share/pkgconfig"
+            }
+        },
+        {
+            "name": "arch-linux-release", 
+            "inherits": "arch-linux",
+            "displayName": "Arch Linux Release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "arch-build",
+            "configurePreset": "arch-linux"
+        }
+    ]
+}

@@ -27,14 +27,14 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     addAndMakeVisible(delayToggleLabel);
     delayToggleLabel.setText("Toggle On/Off", juce::dontSendNotification);
     delayToggleLabel.attachToComponent(&delayToggle, false);
-    delayToggleLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+    delayToggleLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f)));
 
     //delaySlider
     addAndMakeVisible(delaySlider);
     addAndMakeVisible(delaySliderLabel);
     delaySliderLabel.setText("Delay", juce::dontSendNotification);
     delaySliderLabel.attachToComponent(&delaySlider, false);
-    delaySliderLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+    delaySliderLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f)));
     delaySlider.setNumDecimalPlacesToDisplay(2);
     delaySlider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 20);
     delaySlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
@@ -45,7 +45,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     addAndMakeVisible(theToggleButtonLabel);
     theToggleButtonLabel.setText("Beat Sync On/Off", juce::dontSendNotification);
     theToggleButtonLabel.attachToComponent(&theToggleButton, false);
-    theToggleButtonLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+    theToggleButtonLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f)));
 
     //comboBox
     theComboBox.addItemList({"1/1", "1/1.", "1/2", "1/2.", "1/3", "1/4", "1/4.", "1/6", "1/8", "1/8.", "1/12", "1/16", "1/16.", "1/32", "1/64"}, 1);
@@ -53,7 +53,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     addAndMakeVisible(theComboBoxLabel);
     theComboBoxLabel.setText("Sync Times", juce::dontSendNotification);
     theComboBoxLabel.attachToComponent(&theComboBox, false);
-    theComboBoxLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+    theComboBoxLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f)));
 
     // dry/wet slider
     addAndMakeVisible(dryWetSlider);
@@ -62,7 +62,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     dryWetSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 60, 20);
     dryWetSliderLabel.setText("Dry/Wet", juce::dontSendNotification);
     dryWetSliderLabel.attachToComponent(&dryWetSlider, false);
-    dryWetSliderLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+    dryWetSliderLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f)));
     dryWetSlider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 20);
     dryWetSlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
     dryWetSliderLabel.setJustificationType(juce::Justification::centred);
@@ -72,7 +72,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     addAndMakeVisible(inputMeterDisplayLabel);
     inputMeterDisplayLabel.setText("Input Meter", juce::dontSendNotification);
     inputMeterDisplayLabel.attachToComponent(&inputMeterDisplay, false);
-    inputMeterDisplayLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+    inputMeterDisplayLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f)));
     inputMeterDisplayLabel.setJustificationType(juce::Justification::centred);
 
     // outputMeter
@@ -80,7 +80,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     addAndMakeVisible(outputMeterDisplayLabel);
     outputMeterDisplayLabel.setText("Output Meter", juce::dontSendNotification);
     outputMeterDisplayLabel.attachToComponent(&outputMeterDisplay, false);
-    outputMeterDisplayLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+    outputMeterDisplayLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f)));
     outputMeterDisplayLabel.setJustificationType(juce::Justification::centred);
 
     // inputGain
@@ -88,7 +88,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     addAndMakeVisible(inputGainLabel);
     inputGainLabel.setText("Input Gain", juce::dontSendNotification);
     inputGainLabel.attachToComponent(&inputGainSlider, false);
-    inputGainLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+    inputGainLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f)));
     inputGainSlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
 
     // outputGain
@@ -96,7 +96,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     addAndMakeVisible(outputGainLabel);
     outputGainLabel.setText("Output Gain", juce::dontSendNotification);
     outputGainLabel.attachToComponent(&outputGainSlider, false);
-    outputGainLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+    outputGainLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f)));
     outputGainSlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
 
     // enable Waveshaping Toggle
@@ -104,7 +104,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     addAndMakeVisible(enableWaveLabel);
     enableWaveLabel.setText("Waveshaper On/Off", juce::dontSendNotification);
     enableWaveLabel.attachToComponent(&enableWaveshaping, false);
-    enableWaveLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+    enableWaveLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f)));
 
     // waveshaping
     waveshapeBox.addItemList(Params::waveshapeFunctionNames, 1);
@@ -112,7 +112,7 @@ ParamsAudioProcessorEditor::ParamsAudioProcessorEditor (ParamsAudioProcessor& p)
     addAndMakeVisible(waveshapingLabel);
     waveshapingLabel.setText("Waveshape Function Selector", juce::dontSendNotification);
     waveshapingLabel.attachToComponent(&waveshapeBox, false);
-    waveshapingLabel.setFont(juce::Font(14.0f, juce::Font::plain));
+    waveshapingLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f)));
 
 
 
