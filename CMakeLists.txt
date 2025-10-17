@@ -72,7 +72,7 @@ target_sources(${PLUGIN_NAME} PRIVATE     # change to your plugin name
     src/PluginProcessor.h
     src/PluginEditor.cpp
     src/PluginEditor.h
-    src/slider_2.h
+    src/Slider_2.h
     src/myLookAndFeel_V1.cpp
     # add your source files as well
 )
