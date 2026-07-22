@@ -10,7 +10,7 @@ if(PKG_CONFIG_FOUND)
     endif()
 
     # WebKit2GTK für juce_gui_extra WebBrowser
-    pkg_check_modules(WEBKIT2 QUIET webkit2gtk-4.0)
+    pkg_check_modules(WEBKIT2 QUIET webkit2gtk-4.1)
     if(WEBKIT2_FOUND)
         message(STATUS "Found WebKit2GTK: ${WEBKIT2_VERSION}")
     endif()
